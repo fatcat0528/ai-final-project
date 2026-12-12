@@ -1,16 +1,16 @@
 # -*- coding: utf-8 -*-
-# -*- coding: utf-8 -*-
 """기록 CSV 를 읽어 분류별로 묶어 보는 프로그램.
 
 실행
-    python3 main.py
+    python3 main.py            ← config.py 에 적힌 도메인으로 실행
+    python3 main.py 배달주문   ← 도메인 이름을 직접 넘겨서 실행
 
 주의
     이 코드는 어딘가 고장나 있습니다. 어디가 왜 고장났는지 찾는 것이
     13주차의 첫 번째 일입니다. 고치기 전에 「명세」부터 복원하세요.
 """
 import csv
-import sys          # ← 새로 추가 (이 한 줄)
+import sys
 
 import config
 
@@ -80,6 +80,16 @@ def 표_찍기(제목, 표, 단위=""):
         print("  %-12s %10s %s" % (분류, format(표[분류], ","), 단위))
 
 
+def 내보내기(묶음, 경로="결과.csv"):
+    """분류별 합계 · 건수 · 최댓값을 새 CSV 파일로 저장한다 (합계가 큰 순서)."""
+    with open(경로, "w", encoding="utf-8-sig", newline="") as f:
+        쓰기 = csv.writer(f)
+        쓰기.writerow(["분류", "합계", "건수", "최댓값"])
+        for 분류 in sorted(묶음, key=lambda k: -묶음[k][0]):
+            합계, 건수, 최댓값 = 묶음[분류]
+            쓰기.writerow([분류, 합계, 건수, 최댓값])
+
+
 def 분석하고_출력하기(남김, 설정):
     """분류별 합계 · 건수 · 최댓값과 전체 평균을 화면에 찍는다."""
     단위 = 설정["단위"]
@@ -99,17 +109,17 @@ def 분석하고_출력하기(남김, 설정):
 
 
 def main():
-    # sys.argv 는 명령에 적은 단어들의 목록입니다 ([0] 은 파일 이름 자신)   # ← 새로 추가
-    if len(sys.argv) >= 2:                                               # ← 새로 추가
-        이름 = sys.argv[1]               # 두 번째 단어                    # ← 새로 추가
-    else:                                                                # ← 새로 추가
-        이름 = config.사용할_도메인       # 안 적었으면 설정값을 씁니다      # ← 새로 추가
-                                                                         # ← 새로 추가 (빈 줄)
-    if 이름 not in config.DOMAINS:                                        # ← 새로 추가
-        print("모르는 도메인입니다: %s" % 이름)                             # ← 새로 추가
-        print("쓸 수 있는 이름: %s" % ", ".join(config.DOMAINS))          # ← 새로 추가
-        return                                                           # ← 새로 추가
-    설정 = config.DOMAINS[이름]                                           # ← 새로 추가
+    # sys.argv 는 명령에 적은 단어들의 목록입니다 ([0] 은 파일 이름 자신)
+    if len(sys.argv) >= 2:
+        이름 = sys.argv[1]               # 두 번째 단어
+    else:
+        이름 = config.사용할_도메인       # 안 적었으면 설정값을 씁니다
+
+    if 이름 not in config.DOMAINS:
+        print("모르는 도메인입니다: %s" % 이름)
+        print("쓸 수 있는 이름: %s" % ", ".join(config.DOMAINS))
+        return
+    설정 = config.DOMAINS[이름]
     print("=== %s 분석 ===" % 설정["이름"])
 
     행들 = 읽기(설정["파일"])
@@ -122,6 +132,10 @@ def main():
         " · ".join("%s %d" % (k, v) for k, v in 버림.items())))
 
     분석하고_출력하기(남김, 설정)
+
+    내보내기(묶기(남김))
+    print()
+    print("결과를 결과.csv 에 저장했습니다")
 
 
 if __name__ == "__main__":
