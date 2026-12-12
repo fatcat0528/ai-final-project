@@ -127,7 +127,7 @@ def main():
 
     남김, 버림 = 정제(행들, 설정)
     print("분석할 행 수: %d" % len(남김))
-    print("버린 행 수: %d  (%s)" % (
+    sprint("버린 행 수: %d  (%s)" % (
         sum(버림.values()),
         " · ".join("%s %d" % (k, v) for k, v in 버림.items())))
 
